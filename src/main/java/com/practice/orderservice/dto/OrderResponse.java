@@ -1,0 +1,43 @@
+package com.practice.orderservice.dto;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+public class OrderResponse {
+    private Long orderId;
+    private Double totalAmount;
+    private LocalDateTime orderDate;
+    private List<OrderItem> orderItemList;
+
+    public List<OrderItem> getOrderItem() {
+        return orderItemList;
+    }
+
+    public void setOrderItem(List<OrderItem> orderItemList) {
+        this.orderItemList = orderItemList;
+    }
+
+    public Long getOrderId() {
+        return orderId;
+    }
+
+    public void setOrderId(Long orderId) {
+        this.orderId = orderId;
+    }
+
+    public Double getTotalAmount() {
+        return totalAmount;
+    }
+
+    public void setTotalAmount(Double totalAmount) {
+        this.totalAmount = totalAmount;
+    }
+
+    public LocalDateTime getOrderDate() {
+        return orderDate;
+    }
+
+    public void setOrderDate(LocalDateTime orderDate) {
+        this.orderDate = orderDate;
+    }
+}
