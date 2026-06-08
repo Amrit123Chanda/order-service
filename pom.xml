@@ -63,6 +63,12 @@
             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
             <version>5.0.0</version>
         </dependency>
+        <!-- Source: https://mvnrepository.com/artifact/org.springframework.cloud/spring-cloud-starter-openfeign -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+            <version>5.0.0</version>
+        </dependency>
     </dependencies>
 
     <build>

@@ -14,7 +14,9 @@ public class OrderItem {
     private Integer quantity;
 
     private Double price;
+
     @ManyToOne
+    @JoinColumn(name = "order_id")
     private Order order;
 
     public Long getId() {

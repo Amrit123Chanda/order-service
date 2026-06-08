@@ -4,6 +4,7 @@ public class OrderItem {
     private Long productId;
     private Integer quantity;
 
+
     public Long getProductId() {
         return productId;
     }

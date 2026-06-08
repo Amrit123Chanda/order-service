@@ -18,7 +18,7 @@ public class Order {
     private Double price;
 
     @OneToMany(mappedBy = "order")
-    private List<OrderItem> order;
+    private List<OrderItem> orderItemList;
 
     public Long getId() {
         return id;
@@ -52,11 +52,11 @@ public class Order {
         this.price = price;
     }
 
-    public Order getOrder() {
-        return order;
+    public List<OrderItem> getOrderItemList() {
+        return orderItemList;
     }
 
-    public void setOrder(Order order) {
-        this.order = order;
+    public void setOrderItemList(List<OrderItem> orderItemList) {
+        this.orderItemList = orderItemList;
     }
 }
