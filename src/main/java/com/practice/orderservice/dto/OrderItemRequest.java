@@ -1,6 +1,6 @@
 package com.practice.orderservice.dto;
 
-public class OrderItem {
+public class OrderItemRequest {
     private Long productId;
     private Integer quantity;
 

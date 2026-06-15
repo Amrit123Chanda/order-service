@@ -7,14 +7,15 @@ public class OrderResponse {
     private Long orderId;
     private Double totalAmount;
     private LocalDateTime orderDate;
-    private List<OrderItem> orderItemList;
+    private List<OrderItemRequest> orderItemRequestList;
 
-    public List<OrderItem> getOrderItem() {
-        return orderItemList;
+
+    public List<OrderItemRequest> getOrderItem() {
+        return orderItemRequestList;
     }
 
-    public void setOrderItem(List<OrderItem> orderItemList) {
-        this.orderItemList = orderItemList;
+    public void setOrderItem(List<OrderItemRequest> orderItemRequestList) {
+        this.orderItemRequestList = orderItemRequestList;
     }
 
     public Long getOrderId() {
