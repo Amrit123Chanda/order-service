@@ -8,6 +8,8 @@ import java.util.List;
 @Entity
 public class Orders {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private LocalDateTime orderDate;
@@ -16,6 +18,8 @@ public class Orders {
 
     @OneToMany(mappedBy = "orders",cascade = CascadeType.ALL)
     private List<OrderItem> items ;
+
+
 
     public Long getId() {
         return id;

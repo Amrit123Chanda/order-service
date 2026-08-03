@@ -7,7 +7,12 @@ import com.practice.orderservice.dto.OrderResponse;
 import com.practice.orderservice.dto.ProductResponse;
 import com.practice.orderservice.entity.OrderItem;
 import com.practice.orderservice.entity.Orders;
+import com.practice.orderservice.exception.InvalidOrderException;
+import com.practice.orderservice.exception.ResourceNotFoundException;
+import com.practice.orderservice.mapper.OrderMapper;
 import com.practice.orderservice.repository.OrderRepository;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -24,7 +29,13 @@ public class OrderServiceImpl implements OrderService{
     private ProductClient productClient;
 
     @Override
+    @Retry(name = "productService")
+    @CircuitBreaker(name="productService", fallbackMethod = "createOrderFallback")
     public OrderResponse createOrder(OrderRequest orderRequest) {
+
+        if (orderRequest.getItems() == null || orderRequest.getItems().isEmpty()) {
+            throw new InvalidOrderException("Order must contain at least one item.");
+        }
 
         Orders orders = new Orders();
         double total = 0;
@@ -33,7 +44,7 @@ public class OrderServiceImpl implements OrderService{
 
         for(OrderItemRequest itemRequest : orderRequest.getItems())
         {
-            ProductResponse product = productClient.getProductById(itemRequest.getProductId());
+            ProductResponse  product = productClient.getProductById(itemRequest.getProductId());
 
             OrderItem orderItem = new OrderItem();
             orderItem.setProductId(product.getId());
@@ -50,25 +61,24 @@ public class OrderServiceImpl implements OrderService{
 
         orders.setItems(orderItemsList);
         orders.setTotalAmount(total);
+        orders.setOrderDate(java.time.LocalDateTime.now());
         Orders savedOrder = orderRepository.save(orders);
 
-        OrderResponse orderResponse = new OrderResponse();
-        orderResponse.setOrderId(savedOrder.getId());
-        orderResponse.setOrderDate(savedOrder.getOrderDate());
-        orderResponse.setTotalAmount(savedOrder.getTotalAmount());
-
-        List<OrderItemRequest> orderItemRequestList = new ArrayList<>();
-        for(OrderItem orderItem : savedOrder.getItems())
-        {
-            OrderItemRequest orderItemRequest = new OrderItemRequest();
-            orderItemRequest.setProductId(orderItem.getProductId());
-            orderItemRequest.setQuantity(orderItem.getQuantity());
-
-            orderItemRequestList.add(orderItemRequest);
-        }
-
-        orderResponse.setOrderItem(orderItemRequestList);
+        OrderResponse orderResponse = OrderMapper.toOrderResponse(savedOrder);
 
         return orderResponse;
+    }
+
+    @Override
+    public OrderResponse getOrder(Long orderId) {
+        Orders orders = orderRepository.findById(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+
+        OrderResponse orderResponse = OrderMapper.toOrderResponse(orders);
+
+        return orderResponse;
+    }
+
+    public OrderResponse createOrderFallback(OrderRequest orderRequest, Exception ex) {
+        throw new RuntimeException("Oops! Product Service is temporarily unavailable. Please try again later."+ex.getMessage());
     }
 }
