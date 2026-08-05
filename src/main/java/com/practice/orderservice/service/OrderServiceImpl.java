@@ -26,11 +26,9 @@ public class OrderServiceImpl implements OrderService{
     private OrderRepository orderRepository;
 
     @Autowired
-    private ProductClient productClient;
+    private ProductServiceClient productServiceClient;
 
     @Override
-    @Retry(name = "productService")
-    @CircuitBreaker(name="productService", fallbackMethod = "createOrderFallback")
     public OrderResponse createOrder(OrderRequest orderRequest) {
 
         if (orderRequest.getItems() == null || orderRequest.getItems().isEmpty()) {
@@ -44,8 +42,11 @@ public class OrderServiceImpl implements OrderService{
 
         for(OrderItemRequest itemRequest : orderRequest.getItems())
         {
-            ProductResponse  product = productClient.getProductById(itemRequest.getProductId());
+            ProductResponse  product = productServiceClient.getProduct(itemRequest);
 
+            if (product.getStock()<itemRequest.getQuantity() || itemRequest.getQuantity()<=0) {
+                throw new InvalidOrderException("Invalid stock for product: " + product.getName());
+            }
             OrderItem orderItem = new OrderItem();
             orderItem.setProductId(product.getId());
             orderItem.setQuantity(itemRequest.getQuantity());
@@ -64,6 +65,8 @@ public class OrderServiceImpl implements OrderService{
         orders.setOrderDate(java.time.LocalDateTime.now());
         Orders savedOrder = orderRepository.save(orders);
 
+        productServiceClient.reduceStock(savedOrder);
+
         OrderResponse orderResponse = OrderMapper.toOrderResponse(savedOrder);
 
         return orderResponse;
@@ -78,7 +81,4 @@ public class OrderServiceImpl implements OrderService{
         return orderResponse;
     }
 
-    public OrderResponse createOrderFallback(OrderRequest orderRequest, Exception ex) {
-        throw new RuntimeException("Oops! Product Service is temporarily unavailable. Please try again later."+ex.getMessage());
-    }
 }

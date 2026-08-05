@@ -15,6 +15,8 @@ public class GlobalExceptionHandler {
     public String invalidOrderException(InvalidOrderException ex) {
         return "An exception occurred: " + ex.getMessage();
     }
+
+    @ExceptionHandler(Exception.class)
     public String handleException(Exception ex) {
         return "An exception occurred: " + ex.getMessage();
     }
